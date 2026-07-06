@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkyRate — Airline Passenger Satisfaction Classifier</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✈️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+<script src="/js/vendor/chart.umd.js"></script>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="container">
+    <div class="brand"><span class="plane-icon">✈</span> SkyRate</div>
+    <div class="nav-links">
+      <a href="/" class="active">Predict</a>
+      <a href="/dashboard.html">Dashboard</a>
+      <a href="/batch.html">Batch Upload</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <div class="hero-eyebrow">Random Forest · Gradient Boosting · SVM</div>
+    <h1>Predict passenger<br><span>satisfaction</span> before landing.</h1>
+    <p>Enter a passenger's flight details and service ratings to instantly classify them as
+      Satisfied, Neutral, or Dissatisfied — with a full breakdown of what drove the result.</p>
+    <div class="flight-path"><div class="plane-fly">✈</div></div>
+  </div>
+</header>
+
+<main class="container section">
+  <div class="grid-2">
+
+    <!-- ============ FORM ============ -->
+    <div class="card">
+      <h2>Passenger Details</h2>
+      <form id="predict-form">
+
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="travel_class">Travel Class</label>
+            <select id="travel_class" required>
+              <option value="Business">Business</option>
+              <option value="Eco" selected>Eco</option>
+              <option value="Eco Plus">Eco Plus</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="travel_type">Type of Travel</label>
+            <select id="travel_type" required>
+              <option value="Business" selected>Business</option>
+              <option value="Personal">Personal</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="customer_type">Customer Type</label>
+            <select id="customer_type" required>
+              <option value="Loyal Customer" selected>Loyal Customer</option>
+              <option value="Disloyal Customer">Disloyal Customer</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="flight_distance">Flight Distance (mi)</label>
+            <input type="number" id="flight_distance" min="0" max="15000" value="1200" required>
+          </div>
+          <div class="form-row">
+            <label for="departure_delay">Departure Delay (min)</label>
+            <input type="number" id="departure_delay" min="0" max="2000" value="10" required>
+          </div>
+          <div class="form-row">
+            <label for="arrival_delay">Arrival Delay (min)</label>
+            <input type="number" id="arrival_delay" min="0" max="2000" value="15" required>
+          </div>
+        </div>
+
+        <h2 style="margin-top:26px;">Service Ratings</h2>
+        <p class="muted" style="margin-top:-12px; margin-bottom: 14px;">Tap the stars — 1 (poor) to 5 (excellent).</p>
+        <div id="ratings-container" class="ratings-grid"></div>
+
+        <div class="form-row" style="margin-top: 22px;">
+          <label for="model_choice">Model</label>
+          <select id="model_choice">
+            <option value="rf" selected>Random Forest (primary)</option>
+            <option value="gb">Gradient Boosting</option>
+            <option value="svm">SVM</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn block" id="submit-btn" style="margin-top: 10px;">
+          Predict Satisfaction
+        </button>
+        <p id="form-error" class="muted hidden" style="color:#ff4136; margin-top:10px;"></p>
+      </form>
+    </div>
+
+    <!-- ============ RESULT ============ -->
+    <div>
+      <div id="boarding-pass" class="boarding-pass">
+        <div class="bp-top">
+          <div>
+            <div class="eyebrow">SkyRate Prediction</div>
+            <div id="bp-result" class="bp-result">—</div>
+          </div>
+          <div class="bp-confidence">
+            <div id="bp-confidence-num" class="num">0%</div>
+            <div class="lbl">Confidence</div>
+          </div>
+        </div>
+        <div class="bp-perforation"></div>
+        <div class="bp-bottom">
+          <div class="bp-field"><div class="lbl">Class</div><div id="bp-class" class="val">—</div></div>
+          <div class="bp-field"><div class="lbl">Distance</div><div id="bp-distance" class="val">—</div></div>
+          <div class="bp-field"><div class="lbl">Model</div><div id="bp-model" class="val">—</div></div>
+        </div>
+      </div>
+
+      <div class="card" id="result-details" style="margin-top:20px; display:none;">
+        <h2>Probability Breakdown</h2>
+        <div id="prob-bars"></div>
+
+        <h2 style="margin-top: 22px;">Satisfaction Radar</h2>
+        <canvas id="radar-canvas" height="260"></canvas>
+
+        <div id="pain-callout" class="pain-callout" style="margin-top:20px;"></div>
+      </div>
+
+      <div class="card" id="placeholder-card">
+        <h2>Awaiting Prediction</h2>
+        <p class="muted">Fill in the form and hit "Predict Satisfaction" — your boarding pass
+          result, radar chart, and biggest pain point will show up here.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ BENCHMARK ============ -->
+  <div class="card hidden" id="benchmark-card" style="margin-top:28px;">
+    <h2>Airline Benchmark — Your Score vs. Dataset Average</h2>
+    <table>
+      <thead><tr><th>Dimension</th><th>Your Score</th><th>Airline Average</th><th>Gap</th></tr></thead>
+      <tbody id="benchmark-body"></tbody>
+    </table>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    SkyRate · Airline Passenger Satisfaction Classifier · Built with FastAPI + <span class="gold">Random Forest</span>, Gradient Boosting &amp; SVM
+  </div>
+</footer>
+
+<script src="/js/config.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/starRating.js"></script>
+<script src="/js/radar.js"></script>
+<script src="/js/charts.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

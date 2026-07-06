@@ -1,0 +1,6 @@
+customer_type,travel_type,travel_class,flight_distance,departure_delay,arrival_delay,seat_comfort,food,wifi,cleanliness,boarding,baggage,leg_room,entertainment,online_support
+Loyal Customer,Business,Business,2100,5,0,5,4,5,5,4,5,4,5,5
+Disloyal Customer,Personal,Eco,450,60,75,2,2,1,3,2,3,2,2,2
+Loyal Customer,Personal,Eco Plus,1300,0,10,4,3,3,4,4,4,3,3,4
+Disloyal Customer,Business,Eco,3200,120,140,2,1,1,2,2,2,1,2,1
+Loyal Customer,Business,Business,900,0,0,5,5,4,5,5,5,5,4,5

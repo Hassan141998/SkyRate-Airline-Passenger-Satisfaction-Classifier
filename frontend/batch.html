@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Batch Upload — SkyRate</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✈️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="container">
+    <div class="brand"><span class="plane-icon">✈</span> SkyRate</div>
+    <div class="nav-links">
+      <a href="/">Predict</a>
+      <a href="/dashboard.html">Dashboard</a>
+      <a href="/batch.html" class="active">Batch Upload</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" style="padding-bottom:40px;">
+  <div class="container">
+    <div class="hero-eyebrow">Bulk Classification</div>
+    <h1 style="font-size: clamp(2.2rem, 4vw, 3.2rem);">Batch <span>CSV</span> Predictions</h1>
+    <p>Upload a CSV of passengers to classify hundreds of records at once. Every row is scored and logged to the database just like a single prediction.</p>
+  </div>
+</header>
+
+<main class="container section">
+
+  <div class="card">
+    <h2>Upload CSV</h2>
+    <p class="muted">Required columns: <code>customer_type, travel_type, travel_class, flight_distance,
+      departure_delay, arrival_delay, seat_comfort, food, wifi, cleanliness, boarding, baggage,
+      leg_room, entertainment, online_support</code></p>
+
+    <div class="upload-zone" id="upload-zone" style="margin-top:16px;">
+      <div class="icon">📄</div>
+      <p><strong>Drop your CSV here</strong> or click to browse</p>
+      <input type="file" id="file-input" accept=".csv" class="hidden">
+      <p class="muted" id="file-name-display"></p>
+    </div>
+
+    <div class="form-row" style="max-width:280px; margin-top:18px;">
+      <label for="batch-model-choice">Model</label>
+      <select id="batch-model-choice">
+        <option value="rf" selected>Random Forest (primary)</option>
+        <option value="gb">Gradient Boosting</option>
+        <option value="svm">SVM</option>
+      </select>
+    </div>
+
+    <button class="btn" id="batch-submit-btn" style="margin-top: 18px;" disabled>Run Batch Prediction</button>
+    <a href="#" id="sample-csv-link" class="muted" style="display:block; margin-top:10px;">Download a sample CSV template</a>
+    <p id="batch-error" class="hidden" style="color:#ff4136; margin-top:10px;"></p>
+  </div>
+
+  <div class="card hidden" id="batch-summary-card" style="margin-top:24px;">
+    <h2>Batch Summary</h2>
+    <div class="grid-3" id="batch-summary-stats"></div>
+  </div>
+
+  <div class="card hidden" id="batch-results-card" style="margin-top:24px;">
+    <h2>Results</h2>
+    <button class="btn secondary" id="download-results-btn" style="margin-bottom:16px;">Download Results CSV</button>
+    <div style="overflow-x:auto;">
+      <table id="batch-results-table">
+        <thead id="batch-results-head"></thead>
+        <tbody id="batch-results-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    SkyRate · Airline Passenger Satisfaction Classifier · Built with FastAPI + <span class="gold">Random Forest</span>, Gradient Boosting &amp; SVM
+  </div>
+</footer>
+
+<script src="/js/config.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/batch.js"></script>
+</body>
+</html>
